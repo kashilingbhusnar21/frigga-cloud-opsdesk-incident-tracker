@@ -72,6 +72,12 @@ export default function IncidentDetailModal({
             <div className="incident-sub">
               Service: <strong>{incident.serviceName}</strong> &middot; Reported by{' '}
               <strong>{incident.reporter}</strong>
+              {incident.resolvedAt && (
+                <>
+                  {' '}&middot; Resolved{' '}
+                  <strong>{new Date(incident.resolvedAt).toLocaleString()}</strong>
+                </>
+              )}
             </div>
           </div>
           <button type="button" className="btn btn-secondary" onClick={onClose}>

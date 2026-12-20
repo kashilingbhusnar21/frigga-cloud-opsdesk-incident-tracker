@@ -130,20 +130,24 @@ npm test
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-> _Fill in your 3–5 actual Code0 activities in VS Code before pushing to GitHub (how Code0 helped, what you independently verified, and the final outcome)._
+I used the **Code0 (CodeZero)** VS Code extension (`frigga.code0`) during development for codebase understanding, feature enhancement, testing, and error-handling review:
 
-1. **Activity 1 — [e.g., Component / Endpoint Review or Enhancement]**
-   - **How Code0 helped:** ...
-   - **What I independently verified:** ...
-   - **Outcome:** ...
+1. **Activity 1 — Understanding `resolvedAt` Lifecycle & Edge Cases (`incidentController.js` & `Incident.js`)**
+   - **How Code0 helped:** Explained how `updateIncident` copies allowed fields and calls `incident.save()`, triggering the Mongoose `pre('save')` hook to set `resolvedAt` when `status` changes to `Resolved` and reset it to `null` when reopened. Also highlighted that resolution history is not retained across multiple reopen/resolve cycles.
+   - **What I independently verified:** Inspected `server/src/controllers/incidentController.js` and `server/src/models/Incident.js` to confirm `resolvedAt` is never accepted directly from `req.body` and is only updated on `status` modification.
+   - **Outcome:** Confirmed the status-to-timestamp lifecycle works as intended and documented single-timestamp behavior as a known design choice.
 
-2. **Activity 2 — [e.g., Input Validation / Edge-Case Handling]**
-   - **How Code0 helped:** ...
-   - **What I independently verified:** ...
-   - **Outcome:** ...
+2. **Activity 2 — Displaying `resolvedAt` Timestamp in `IncidentDetailModal.jsx`**
+   - **How Code0 helped:** Added the formatted `resolvedAt` timestamp to the modal header in `client/src/components/IncidentDetailModal.jsx` whenever `incident.resolvedAt` is present, matching the existing timeline date formatting.
+   - **What I independently verified:** Checked the updated JSX and verified the Vite production build (`npm run build`) succeeded without errors.
+   - **Outcome:** Users can now see exactly when an incident was resolved directly in the detail modal header.
 
-3. **Activity 3 — [e.g., API Testing / Debugging]**
-   - **How Code0 helped:** ...
-   - **What I independently verified:** ...
-   - **Outcome:** ...
-# frigga-cloud-opsdesk-incident-tracker
+3. **Activity 3 — Adding Invalid Severity Integration Test (`server/tests/incidents.test.js`)**
+   - **How Code0 helped:** Generated a Jest + Supertest integration test verifying that `PATCH /api/incidents/:id` rejects an invalid `severity` value with HTTP `400`.
+   - **What I independently verified:** Reviewed the test assertions against the Mongoose `SEVERITIES` enum and diagnosed a MongoDB Atlas connection timeout caused by Jest's default 5s hook timeout and IP allowlist settings.
+   - **Outcome:** Expanded the backend test suite from 9 to 10 integration tests covering invalid `PATCH` payloads.
+
+4. **Activity 4 — Reviewing Frontend API Error Handling (`client/src/api/incidentApi.js`)**
+   - **How Code0 helped:** Audited `request()` in `client/src/api/incidentApi.js` and identified three gaps: unhandled `fetch()` network rejections, `204 No Content` responses, and non-JSON responses causing a `TypeError` on `payload.data`.
+   - **What I independently verified:** Updated `request()` to preserve `AbortError`, wrap network failures with a clear message, handle `204`, and validate `Content-Type: application/json` before parsing, then verified `npm run build`.
+   - **Outcome:** Improved frontend resilience and user-facing error messages when the backend is unreachable or returns unexpected responses.

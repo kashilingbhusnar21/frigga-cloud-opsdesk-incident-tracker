@@ -14,16 +14,18 @@ function getTestMongoUri() {
 
 beforeAll(async () => {
   await mongoose.connect(getTestMongoUri());
-});
+}, 20000);
 
 beforeEach(async () => {
   await Incident.deleteMany({});
-});
+}, 20000);
 
 afterAll(async () => {
-  await Incident.deleteMany({});
+  if (mongoose.connection.readyState === 1) {
+    await Incident.deleteMany({});
+  }
   await mongoose.connection.close();
-});
+}, 20000);
 
 describe('OpsDesk Incident API', () => {
   test('GET /api/health returns service status', async () => {
@@ -135,6 +137,23 @@ describe('OpsDesk Incident API', () => {
     expect(res.body.data.status).toBe('Resolved');
     expect(res.body.data.assignee).toBe('DevOps Team');
     expect(res.body.data.resolvedAt).not.toBeNull();
+  });
+
+  test('PATCH /api/incidents/:id rejects an invalid severity with 400', async () => {
+    const created = await Incident.create({
+      title: 'Invalid severity test incident',
+      description: 'Testing severity validation on incident updates.',
+      serviceName: 'test-service',
+      severity: 'High',
+      reporter: 'Tester',
+    });
+
+    const res = await request(app)
+      .patch(`/api/incidents/${created._id}`)
+      .send({ severity: 'Urgent' });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.success).toBe(false);
   });
 
   test('POST /api/incidents/:id/notes appends investigation note', async () => {
