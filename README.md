@@ -116,7 +116,14 @@ npm test
 
 ## Screenshots / Demo
 
-> _Add 2–4 screenshots of your running OpsDesk dashboard, New Incident modal, and Investigation Timeline modal here before submitting._
+### Incident Dashboard
+![OpsDesk Dashboard](./screenshots/dashboard.png)
+
+### Log New Incident Modal
+![Log New Incident Modal](./screenshots/new-incident.jpg)
+
+### Status Filtering (Resolved Incidents)
+![Filtered Resolved View](./screenshots/filtered-resolved.png)
 
 ---
 
